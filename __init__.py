@@ -94,11 +94,12 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
             detail = getattr(err, "stderr", None) or str(err)
             if isinstance(detail, bytes):
                 detail = detail.decode("utf-8", "replace")
+            warning(f"Could not read Bitwarden entries: {' '.join(detail.split())}")
             results.append(
                 StandardItem(
                     id="bitwarden-error",
                     text="Could not read Bitwarden entries",
-                    subtext=" ".join(detail.split()),
+                    subtext="Is the vault locked? See the Albert log for details",
                     icon_factory=self.makeIcon,
                     actions=[],
                 )
@@ -133,7 +134,7 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                         ),
                         Action(
                             id="copy-name",
-                            text="Copy name to clipboard",
+                            text="Copy entry name to clipboard",
                             callable=lambda name=p["path"]: setClipboardText(text=name),
                         ),
                         Action(
